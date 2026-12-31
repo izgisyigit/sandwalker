@@ -7,7 +7,7 @@
 <div id="game"></div><div id="loading"><div>SANDWALKER<small>FIRST CONTACT · GREAT SAND SEA</small></div></div>
 <div id="hud"><div class="brand">AN ORIGINAL DESERT ODYSSEY<b>SANDWALKER</b></div><div class="mission">FIELD LOG 01<b>THE FIRST HUNT</b></div><div class="hint" id="hint">GREAT SAND SEA　/　FOLLOW THE SPICE TRACE</div><div class="stick" id="stick"><div class="nub" id="nub"></div></div><div class="actions"><button id="scan">SCAN</button><button id="thump">THUMPER</button></div><div class="bottomline">THE DESERT IS NEVER EMPTY</div><div class="foot">MOVE　·　DRAG TO LOOK</div></div><div id="rotate">SANDWALKER deneyimi için telefonunu yatay çevir.</div>
 <script type="module">
-import * as THREE from 'three';
+import * as THREE from 'three';\nimport { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xd4a474);scene.fog=new THREE.FogExp2(0xc99a6c,.0062);
 const camera=new THREE.PerspectiveCamera(57,innerWidth/innerHeight,.1,650);
 const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.querySelector('#game').appendChild(renderer.domElement);
@@ -15,6 +15,13 @@ scene.add(new THREE.HemisphereLight(0xffe9cf,0x65402b,1.8));const sun=new THREE.
 const fill=new THREE.DirectionalLight(0xe9a96c,.65);fill.position.set(60,20,45);scene.add(fill);
 const mat=(c,rough=1)=>new THREE.MeshStandardMaterial({color:c,roughness:rough});
 const sand=mat(0xc18a54),sunSand=mat(0xd8a46d),shadeSand=mat(0x98653f),rock=mat(0x66503d),darkRock=mat(0x40372f);
+const texLoader=new THREE.TextureLoader();
+const texRoot='https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/sand_01/';
+const sandColor=texLoader.load(texRoot+'sand_01_diff_2k.jpg');sandColor.colorSpace=THREE.SRGBColorSpace;sandColor.wrapS=sandColor.wrapT=THREE.RepeatWrapping;sandColor.repeat.set(70,70);
+const sandNormal=texLoader.load(texRoot+'sand_01_nor_gl_2k.jpg');sandNormal.wrapS=sandNormal.wrapT=THREE.RepeatWrapping;sandNormal.repeat.set(70,70);
+const sandRough=texLoader.load(texRoot+'sand_01_rough_2k.jpg');sandRough.wrapS=sandRough.wrapT=THREE.RepeatWrapping;sandRough.repeat.set(70,70);
+sand.map=sandColor;sand.normalMap=sandNormal;sand.normalScale.set(.65,.65);sand.roughnessMap=sandRough;
+sunSand.map=sandColor.clone();sunSand.map.repeat.set(9,12);sunSand.map.needsUpdate=true;sunSand.normalMap=sandNormal.clone();sunSand.normalMap.repeat.set(9,12);sunSand.normalMap.needsUpdate=true;sunSand.normalScale.set(.42,.42);
 function heightAt(x,z){return .4+Math.sin(x*.035+z*.018)*1.7+Math.sin(z*.047-x*.012)*1.1+Math.sin(x*.012+z*.011)*2.1}
 const geo=new THREE.PlaneGeometry(500,500,150,150);geo.rotateX(-Math.PI/2);const p=geo.attributes.position;for(let i=0;i<p.count;i++){let x=p.getX(i),z=p.getZ(i);p.setY(i,heightAt(x,z))}geo.computeVertexNormals();const ground=new THREE.Mesh(geo,sand);ground.position.z=-75;scene.add(ground);
 function dune(x,z,sx,sz,h,rot=0){const m=new THREE.Mesh(new THREE.SphereGeometry(1,32,20),sunSand);m.scale.set(sx,h,sz);m.position.set(x,heightAt(x,z)+h*.08,z);m.rotation.y=rot;scene.add(m);return m}
