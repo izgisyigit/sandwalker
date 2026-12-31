@@ -7,7 +7,7 @@
 <div id="game"></div><div id="loading"><div>SANDWALKER<small>FIRST CONTACT · GREAT SAND SEA</small></div></div>
 <div id="hud"><div class="brand">AN ORIGINAL DESERT ODYSSEY<b>SANDWALKER</b></div><div class="mission">FIELD LOG 01<b>THE FIRST HUNT</b></div><div class="hint" id="hint">GREAT SAND SEA　/　FOLLOW THE SPICE TRACE</div><div class="stick" id="stick"><div class="nub" id="nub"></div></div><div class="actions"><button id="scan">SCAN</button><button id="thump">THUMPER</button></div><div class="bottomline">THE DESERT IS NEVER EMPTY</div><div class="foot">MOVE　·　DRAG TO LOOK</div></div><div id="rotate">SANDWALKER deneyimi için telefonunu yatay çevir.</div>
 <script type="module">
-import * as THREE from 'three';\nimport { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+import * as THREE from 'three';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xd4a474);scene.fog=new THREE.FogExp2(0xc99a6c,.0062);
 const camera=new THREE.PerspectiveCamera(57,innerWidth/innerHeight,.1,650);
 const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.querySelector('#game').appendChild(renderer.domElement);
