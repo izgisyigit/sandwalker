@@ -83,15 +83,15 @@ worm.position.set(-13,heightAt(-13,-39)-.5,-39);worm.rotation.x=-.08;worm.scale.
 const wormDustN=1500,wormDustGeo=new THREE.BufferGeometry(),wormDustPos=new Float32Array(wormDustN*3);for(let i=0;i<wormDustN;i++){const a=Math.random()*Math.PI*2,r=Math.random()*12;wormDustPos[i*3]=Math.cos(a)*r;wormDustPos[i*3+1]=Math.random()*11;wormDustPos[i*3+2]=Math.sin(a)*r}wormDustGeo.setAttribute('position',new THREE.BufferAttribute(wormDustPos,3));const wormDust=new THREE.Points(wormDustGeo,new THREE.PointsMaterial({color:0xc99a6c,size:.48,transparent:true,opacity:.0,depthWrite:false}));wormDust.position.copy(worm.position);scene.add(wormDust);
 // Soft, pressed-in footprints with a shallow bowl and a raised displaced-sand lip.
 const footprintPool=[];
-const footprintMat=new THREE.MeshStandardMaterial({color:0x765039,roughness:1,transparent:true,opacity:.52,depthWrite:false});
-const footprintLipMat=new THREE.MeshStandardMaterial({color:0xd2a06a,roughness:1});
+const footprintMat=new THREE.MeshStandardMaterial({color:0x765039,roughness:1,transparent:true,opacity:.56,depthWrite:false});
+const footprintLipMat=new THREE.MeshStandardMaterial({color:0xd2a06a,roughness:1,transparent:true,opacity:.72,depthWrite:false});
 for(let i=0;i<20;i++){
   const g=new THREE.PlaneGeometry(.62,1.02,12,16),a=g.attributes.position;
   for(let j=0;j<a.count;j++){const x=a.getX(j)/.31,y=a.getY(j)/.51,r=Math.sqrt(x*x+y*y);a.setZ(j,-.13*Math.pow(Math.max(0,1-r*r),1.7));}
   g.rotateX(-Math.PI/2);g.computeVertexNormals();
-  const bowl=new THREE.Mesh(g,footprintMat);bowl.visible=false;scene.add(bowl);
-  const lip=new THREE.Mesh(new THREE.TorusGeometry(.34,.035,5,24),footprintLipMat);lip.rotation.x=Math.PI/2;lip.scale.set(1,1.55,1);lip.visible=false;scene.add(lip);
-  footprintPool.push({bowl,lip});
+  const bowl=new THREE.Mesh(g,footprintMat.clone());bowl.visible=false;scene.add(bowl);
+  const lip=new THREE.Mesh(new THREE.TorusGeometry(.34,.035,5,24),footprintLipMat.clone());lip.rotation.x=Math.PI/2;lip.scale.set(1,1.55,1);lip.visible=false;scene.add(lip);
+  footprintPool.push({bowl,lip,age:99});
 }
 let lastStepPosition=player.position.clone(),stepIndex=0;
 function stampFootstep(){
@@ -100,11 +100,17 @@ function stampFootstep(){
   const right=new THREE.Vector3(Math.cos(heading),0,Math.sin(heading));
   const pos=player.position.clone().addScaledVector(back,.48).addScaledVector(right,side);
   const angle=heading;
-  item.bowl.position.set(pos.x,heightAt(pos.x,pos.z)+.025,pos.z);item.bowl.rotation.y=angle;item.bowl.visible=true;
-  item.lip.position.set(pos.x,heightAt(pos.x,pos.z)+.035,pos.z);item.lip.rotation.y=angle;item.lip.visible=true;
+  item.bowl.position.set(pos.x,heightAt(pos.x,pos.z)+.006,pos.z);item.bowl.rotation.y=angle;item.bowl.visible=true;
+  item.lip.position.set(pos.x,heightAt(pos.x,pos.z)+.012,pos.z);item.lip.rotation.y=angle;item.lip.visible=true;item.age=0;item.bowl.material.opacity=.56;item.lip.material.opacity=.72;
 }
 // Controls
-let heading=0,look=0,mx=0,my=0,drag=false,lx=0,ly=0,active=null;const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let heading=0,look=0,mx=0,my=0,drag=false,lx=0,ly=0,active=null,sandwalk=false,sandwalkTimer=0,sandwalkPulse=0,sandwalkStep=0;
+const sandwalkIntervals=[.22,.53,.31,.82,.25,.39,.96,.28];
+const keys={};
+function setSandwalk(on){sandwalk=on;document.querySelector('#sandwalk').classList.toggle('active',on);hint(on?'IRREGULAR GAIT ACTIVE　/　KEEP YOUR STEPS UNPREDICTABLE':'NORMAL WALK　/　RHYTHMIC VIBRATIONS DETECTABLE')}
+document.querySelector('#sandwalk').onclick=()=>setSandwalk(!sandwalk);
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.code==='Space'&&!e.repeat){e.preventDefault();setSandwalk(!sandwalk)}});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 const stick=document.querySelector('#stick'),nub=document.querySelector('#nub');function setStick(e){let r=stick.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,l=Math.hypot(dx,dy),k=Math.min(1,48/Math.max(1,l));mx=dx/48*k;my=dy/48*k;nub.style.transform='translate('+dx*k+'px,'+dy*k+'px)'}stick.onpointerdown=e=>{active=e.pointerId;stick.setPointerCapture(active);setStick(e)};stick.onpointermove=e=>{if(e.pointerId===active)setStick(e)};function release(){active=null;mx=my=0;nub.style.transform=''}stick.onpointerup=release;stick.onpointercancel=release;
 renderer.domElement.onpointerdown=e=>{if(e.clientX<innerWidth*.34&&e.clientY>innerHeight*.55)return;drag=true;lx=e.clientX;ly=e.clientY};addEventListener('pointerup',()=>drag=false);addEventListener('pointermove',e=>{if(drag){heading-=(e.clientX-lx)*.004;look=Math.max(-.35,Math.min(.5,look+(e.clientY-ly)*.002));lx=e.clientX;ly=e.clientY}});
 let hintTimer;function hint(s){document.querySelector('#hint').textContent=s;clearTimeout(hintTimer);hintTimer=setTimeout(()=>document.querySelector('#hint').textContent='GREAT SAND SEA　/　FOLLOW THE SPICE TRACE',3200)}
