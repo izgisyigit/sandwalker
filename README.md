@@ -13,6 +13,11 @@ Open https://izgisyigit.github.io/sandwalker/ after enabling GitHub Pages (Setti
 - THUMPER: activate or pause the lure.
 - TRAP: deploy the diversion trap during the hunt.
 
+## Wind, dust and creature surface update
+- Denser warm desert haze plus layered airborne sand: thousands of advected wind particles and a closer near-ground grit layer.
+- Explorer clothing and carried gear react to gusts: cloak, scarf streamers, straps, pack and canisters sway with delayed motion. These are procedural rigid-mesh approximations, not cloth simulation.
+- Sand and worm hide use generated micro-relief bump textures. The worm's hide and armor have stronger mottled surface detail.
+
 ## Rendering systems in the prototype
 - Procedural terrain displacement: the continuous ground mesh is vertex-displaced by a multi-frequency dune height function.
 - PBR terrain: diffuse/albedo, normal and roughness texture maps.
