@@ -3,21 +3,21 @@
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#bd8958;color:#fff;font-family:Arial,system-ui;touch-action:none}#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
 #hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 12px #24140d}.brand{position:absolute;top:20px;left:23px;font-size:9px;letter-spacing:.32em;color:#f2d4b1}.brand b{display:block;font-family:Georgia,serif;font-size:23px;letter-spacing:.18em;color:#fff;margin-top:5px}.mission{position:absolute;right:23px;top:20px;text-align:right;font-size:9px;letter-spacing:.22em;color:#f2d4b1}.mission b{display:block;font-size:13px;letter-spacing:.15em;color:#fff;margin-top:5px}.hint{position:absolute;top:15%;left:50%;transform:translateX(-50%);font-size:9px;letter-spacing:.22em;white-space:nowrap;color:#ffdfbd}.bottomline{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font-size:8px;letter-spacing:.25em;color:#f8d8b3;white-space:nowrap}.stick{position:absolute;left:24px;bottom:27px;width:112px;height:112px;border:1px solid #f7dfc477;border-radius:50%;background:#26170f35;pointer-events:auto;backdrop-filter:blur(3px)}.nub{position:absolute;left:50%;top:50%;width:43px;height:43px;margin:-22px;border-radius:50%;background:#f5d9b588;border:1px solid #fff9}.actions{position:absolute;right:22px;bottom:31px;display:flex;gap:11px;pointer-events:auto}.actions button{width:56px;height:56px;border-radius:50%;border:1px solid #f5d8bbaa;background:#25170f77;color:#fff;font-size:8px;letter-spacing:.08em;backdrop-filter:blur(4px)}.actions button.active{background:#c88748;border-color:#ffe0b5;box-shadow:0 0 18px #ffc47788}.vibration{position:absolute;top:21%;left:50%;transform:translateX(-50%);width:150px;font-size:7px;letter-spacing:.2em;color:#f4d8b8;text-align:center}.vibration-track{height:3px;background:#ffffff44;margin-top:6px;border-radius:4px;overflow:hidden}.vibration-fill{height:100%;width:0;background:#e8a15f;transition:width .12s linear}.actions button:active{background:#c88748}.foot{position:absolute;left:24px;bottom:12px;font-size:8px;letter-spacing:.15em;color:#f3d4b1}#loading{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 45%,#e7bd8c,#8b5738 85%);font:18px Georgia,serif;letter-spacing:.3em;transition:opacity .9s}#loading small{display:block;text-align:center;font:8px Arial;letter-spacing:.45em;margin-top:13px;color:#f4d9b8}#loading.off{opacity:0;pointer-events:none}#rotate{display:none;position:fixed;inset:0;background:#1c140f;z-index:8;place-items:center;text-align:center;padding:30px;font-size:13px;letter-spacing:.1em}@media(orientation:portrait){#rotate{display:grid}}
-</style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script></head><body>
+</style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js"}}</script></head><body>
 <div id="game"></div><div id="loading"><div>SANDWALKER<small>FIRST CONTACT · GREAT SAND SEA</small></div></div>
 <div id="hud"><div class="brand">AN ORIGINAL DESERT ODYSSEY<b>SANDWALKER</b></div><div class="mission">FIELD LOG 01<b>THE FIRST HUNT</b></div><div class="hint" id="hint">GREAT SAND SEA　/　FOLLOW THE SPICE TRACE</div><div class="vibration">WORM VIBRATION<div class="vibration-track"><div class="vibration-fill" id="vibrationFill"></div></div></div><div class="stick" id="stick"><div class="nub" id="nub"></div></div><div class="actions"><button id="sandwalk">SESSİZ ADIM</button><button id="scan">SCAN</button><button id="thump">THUMPER</button><button id="trap">TRAP</button></div><div class="bottomline">THE DESERT IS NEVER EMPTY</div><div class="foot">MOVE　·　DRAG TO LOOK</div></div><div id="rotate">SANDWALKER deneyimi için telefonunu yatay çevir.</div>
 <script type="module">
 import * as THREE from 'three';
-import { EffectComposer } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js';
-import { RenderPass } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js';
-import { SSAOPass } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/SSAOPass.js';
-import { ShaderPass } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/ShaderPass.js';
-import { OutputPass } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/OutputPass.js';
-import { RGBELoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/RGBELoader.js';
+import { EffectComposer } from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { SSAOPass } from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/postprocessing/SSAOPass.js';
+import { ShaderPass } from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/postprocessing/ShaderPass.js';
+import { OutputPass } from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/postprocessing/OutputPass.js';
+import { RGBELoader } from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/loaders/RGBELoader.js';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xd4a474);scene.fog=new THREE.FogExp2(0xb98559,.0092);
 const camera=new THREE.PerspectiveCamera(57,innerWidth/innerHeight,.1,650);
-const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.querySelector('#game').appendChild(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;document.querySelector('#game').appendChild(renderer.domElement);
 // Post-processing: ambient occlusion, restrained cinematic bloom and warm film grade.
 const composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));
 const ssao=new SSAOPass(scene,camera,innerWidth,innerHeight);ssao.kernelRadius=8;ssao.minDistance=.003;ssao.maxDistance=.12;composer.addPass(ssao);
@@ -31,7 +31,12 @@ const fill=new THREE.DirectionalLight(0xe9a96c,.65);fill.position.set(60,20,45);
 const skyGeo=new THREE.SphereGeometry(480,32,20);
 const skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,vertexShader:`varying vec3 vDir;void main(){vDir=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,fragmentShader:`varying vec3 vDir;void main(){float h=max(vDir.y,0.0);vec3 horizon=vec3(0.82,0.57,0.36);vec3 zenith=vec3(0.19,0.25,0.31);vec3 col=mix(horizon,zenith,pow(h,0.62));float haze=pow(1.0-abs(vDir.y),7.0);col=mix(col,vec3(0.96,0.69,0.46),haze*0.48);gl_FragColor=vec4(col,1.0);}`});
 scene.add(new THREE.Mesh(skyGeo,skyMat));
-const mat=(c,rough=1)=>new THREE.MeshStandardMaterial({color:c,roughness:rough});\nfunction noiseTexture(size=256,contrast=1){const data=new Uint8Array(size*size*4);let seed=92831;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};for(let y=0;y<size;y++)for(let x=0;x<size;x++){const wave=Math.sin(x*.21+Math.sin(y*.055)*2.2)*.24+Math.sin(y*.17+x*.035)*.16;const v=THREE.MathUtils.clamp(.5+(rnd()-.5)*.62+wave,.03,.97),k=(y*size+x)*4;data[k]=data[k+1]=data[k+2]=Math.round(THREE.MathUtils.clamp(.5+(v-.5)*contrast,0,1)*255);data[k+3]=255}const tex=new THREE.DataTexture(data,size,size,THREE.RGBAFormat);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(5,5);tex.needsUpdate=true;return tex}\nconst sandMicro=noiseTexture(256,1.45);
+const mat=(c,rough=1)=>new THREE.MeshStandardMaterial({color:c,roughness:rough});
+const fabricMicro=noiseTexture(256,1.8);fabricMicro.repeat.set(3,3);
+const leatherMicro=noiseTexture(256,2.3);leatherMicro.repeat.set(2,2);
+const metalMicro=noiseTexture(256,1.4);metalMicro.repeat.set(4,4);
+function noiseTexture(size=256,contrast=1){const data=new Uint8Array(size*size*4);let seed=92831;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};for(let y=0;y<size;y++)for(let x=0;x<size;x++){const wave=Math.sin(x*.21+Math.sin(y*.055)*2.2)*.24+Math.sin(y*.17+x*.035)*.16;const v=THREE.MathUtils.clamp(.5+(rnd()-.5)*.62+wave,.03,.97),k=(y*size+x)*4;data[k]=data[k+1]=data[k+2]=Math.round(THREE.MathUtils.clamp(.5+(v-.5)*contrast,0,1)*255);data[k+3]=255}const tex=new THREE.DataTexture(data,size,size,THREE.RGBAFormat);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(5,5);tex.needsUpdate=true;return tex}
+const sandMicro=noiseTexture(256,1.45);
 const sand=mat(0xc18a54),sunSand=mat(0xd8a46d),shadeSand=mat(0x98653f),rock=mat(0x66503d),darkRock=mat(0x40372f);
 const texLoader=new THREE.TextureLoader();
 const texRoot='https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/sand_01/';
@@ -58,14 +63,20 @@ const lineMat=new THREE.LineBasicMaterial({color:0xffd8a5,transparent:true,opaci
 // Drifting dust motes
 const dustN=4200,dustGeo=new THREE.BufferGeometry(),dustPos=new Float32Array(dustN*3),dustVel=new Float32Array(dustN*3);for(let i=0;i<dustN;i++){dustPos[i*3]=(Math.random()-.5)*270;dustPos[i*3+1]=Math.random()*23+.12;dustPos[i*3+2]=-Math.random()*280+70;dustVel[i*3]=1.8+Math.random()*2.8;dustVel[i*3+1]=(Math.random()-.5)*.14;dustVel[i*3+2]=.35+Math.random()*.9}dustGeo.setAttribute('position',new THREE.BufferAttribute(dustPos,3));const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xf3c99c,size:.29,transparent:true,opacity:.52,depthWrite:false,sizeAttenuation:true}));scene.add(dust);const dustNearN=850,dustNearGeo=new THREE.BufferGeometry(),dustNearPos=new Float32Array(dustNearN*3);for(let i=0;i<dustNearN;i++){dustNearPos[i*3]=(Math.random()-.5)*95;dustNearPos[i*3+1]=Math.random()*5+.08;dustNearPos[i*3+2]=(Math.random()-.5)*100}dustNearGeo.setAttribute('position',new THREE.BufferAttribute(dustNearPos,3));const dustNear=new THREE.Points(dustNearGeo,new THREE.PointsMaterial({color:0xe0ad7d,size:.42,transparent:true,opacity:.24,depthWrite:false}));scene.add(dustNear);
 // Explorer: layered hood, mantle, pack and limbs
-const player=new THREE.Group();scene.add(player);const cloth=mat(0x78523a),clothLight=mat(0xb18158),leather=mat(0x3e2b21),metal=mat(0x8d7657,.65);
+const player=new THREE.Group();scene.add(player);
+const cloth=new THREE.MeshPhysicalMaterial({color:0x78523a,roughness:.96,sheen:.42,sheenColor:0x9c7354,sheenRoughness:.92,bumpMap:fabricMicro,bumpScale:.035});
+const clothLight=new THREE.MeshPhysicalMaterial({color:0xb18158,roughness:.94,sheen:.5,sheenColor:0xd0a77d,sheenRoughness:.88,bumpMap:fabricMicro,bumpScale:.045});
+const leather=new THREE.MeshPhysicalMaterial({color:0x3e2b21,roughness:.78,clearcoat:.12,clearcoatRoughness:.82,bumpMap:leatherMicro,bumpScale:.055});
+const metal=new THREE.MeshPhysicalMaterial({color:0x8d7657,metalness:.78,roughness:.38,clearcoat:.16,clearcoatRoughness:.42,bumpMap:metalMicro,bumpScale:.018});
 const body=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.78,5,10),cloth);body.position.y=1.12;player.add(body);
 const mantle=new THREE.Mesh(new THREE.ConeGeometry(.62,1.35,16,5,true),clothLight);mantle.position.set(0,.92,.02);mantle.rotation.x=Math.PI;player.add(mantle);
 const hood=new THREE.Mesh(new THREE.SphereGeometry(.29,16,12),leather);hood.scale.set(1,1.15,1);hood.position.set(0,1.88,-.06);player.add(hood);
 const faceWrap=new THREE.Mesh(new THREE.SphereGeometry(.25,14,10),clothLight);faceWrap.scale.set(1,.55,.85);faceWrap.position.set(0,1.72,-.22);player.add(faceWrap);
 const pack=new THREE.Mesh(new THREE.BoxGeometry(.5,.66,.3),leather);pack.position.set(0,1.22,.36);player.add(pack);
 // Field harness, shoulder straps, chest plates, canisters and weathered survival kit.
-const strapMat=mat(0x2b211b),brass=mat(0xb28a55,.48),glass=new THREE.MeshStandardMaterial({color:0x7cc5c0,metalness:.65,roughness:.22,emissive:0x17413e,emissiveIntensity:.45});
+const strapMat=new THREE.MeshPhysicalMaterial({color:0x2b211b,roughness:.92,sheen:.28,sheenRoughness:.95,bumpMap:fabricMicro,bumpScale:.025});
+const brass=new THREE.MeshPhysicalMaterial({color:0xb28a55,metalness:.86,roughness:.34,clearcoat:.22,clearcoatRoughness:.38,bumpMap:metalMicro,bumpScale:.012});
+const glass=new THREE.MeshPhysicalMaterial({color:0x7cc5c0,metalness:.48,roughness:.17,clearcoat:1,clearcoatRoughness:.12,emissive:0x17413e,emissiveIntensity:.45});
 const windStraps=[],windCanisters=[];for(const side of [-1,1]){const strap=new THREE.Mesh(new THREE.BoxGeometry(.105,.88,.055),strapMat);strap.position.set(side*.19,1.27,-.205);strap.rotation.z=side*.18;player.add(strap);windStraps.push({mesh:strap,side});const buckle=new THREE.Mesh(new THREE.BoxGeometry(.13,.13,.045),brass);buckle.position.set(side*.19,1.12,-.25);player.add(buckle);const can=new THREE.Mesh(new THREE.CylinderGeometry(.095,.095,.42,10),brass);can.position.set(side*.34,1.02,.34);can.rotation.z=side*.12;player.add(can);windCanisters.push({mesh:can,side})}
 const chestPlate=new THREE.Mesh(new THREE.BoxGeometry(.42,.24,.08),leather);chestPlate.position.set(0,1.34,-.31);player.add(chestPlate);
 const visor=new THREE.Mesh(new THREE.BoxGeometry(.34,.075,.075),glass);visor.position.set(0,1.91,-.295);player.add(visor);
@@ -84,7 +95,10 @@ const beacon=new THREE.Group(),base=new THREE.Mesh(new THREE.CylinderGeometry(.3
 const rings=[];for(let i=0;i<3;i++){let ring=new THREE.Mesh(new THREE.TorusGeometry(1+i*.6,.025,5,48),new THREE.MeshBasicMaterial({color:0xffc477,transparent:true,opacity:.5,depthWrite:false}));ring.rotation.x=Math.PI/2;ring.position.y=.22+i*.02;beacon.add(ring);rings.push(ring)}
 // Colossal burrowing hunter: armored annular segments, layered jaw and sensory tendrils.
 const worm=new THREE.Group();scene.add(worm);
-const wormMicro=noiseTexture(256,2.2);wormMicro.repeat.set(3,2);const wormSkin=new THREE.MeshStandardMaterial({color:0x49372d,roughness:.92,bumpMap:wormMicro,bumpScale:.16}),wormPlate=new THREE.MeshStandardMaterial({color:0x806047,roughness:.78,metalness:.035,bumpMap:wormMicro,bumpScale:.105}),wormUnder=new THREE.MeshStandardMaterial({color:0x211713,roughness:.97,bumpMap:wormMicro,bumpScale:.06}),wormTooth=new THREE.MeshStandardMaterial({color:0xc2a27a,roughness:.38});
+const wormMicro=noiseTexture(256,2.2);wormMicro.repeat.set(3,2);const wormSkin=new THREE.MeshPhysicalMaterial({color:0x49372d,roughness:.94,bumpMap:wormMicro,bumpScale:.19,clearcoat:.08,clearcoatRoughness:.9});
+const wormPlate=new THREE.MeshPhysicalMaterial({color:0x806047,roughness:.8,metalness:.035,bumpMap:wormMicro,bumpScale:.13,clearcoat:.2,clearcoatRoughness:.72});
+const wormUnder=new THREE.MeshPhysicalMaterial({color:0x211713,roughness:.98,bumpMap:wormMicro,bumpScale:.075});
+const wormTooth=new THREE.MeshPhysicalMaterial({color:0xc2a27a,roughness:.4,clearcoat:.3,clearcoatRoughness:.35});
 const wormSegments=[];
 for(let i=0;i<34;i++){const u=i/33,rad=3.65*(1-u*.78);const core=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),wormSkin);core.scale.set(rad*.82,rad*.72,1.72);core.position.set(Math.sin(i*.19)*.42,2.05-i*.035,-i*1.72);worm.add(core);const ring=new THREE.Mesh(new THREE.TorusGeometry(rad*.82,.27,10,28),wormPlate);ring.rotation.x=Math.PI/2;ring.scale.set(1,.82,1);ring.position.set(core.position.x,core.position.y,-i*1.72);worm.add(ring);wormSegments.push({core,ring,baseY:core.position.y,baseX:core.position.x})}
 const wormHead=new THREE.Group();worm.add(wormHead);wormHead.position.set(0,3.05,1.9);
@@ -139,5 +153,5 @@ if(hasInput){vibration=Math.min(1,vibration+dt*(sandwalk ? .018 : .22))}else{vib
 // Enable real shadow casting on scene geometry; the ground receives the sun shadow.
 scene.traverse(o=>{if(o.isMesh){o.castShadow=true;if(o!==ground)o.receiveShadow=true;}});
 frame();setTimeout(()=>document.querySelector('#loading').classList.add('off'),950);
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));composer.setSize(innerWidth,innerHeight);ssao.setSize(innerWidth,innerHeight)});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));composer.setSize(innerWidth,innerHeight);ssao.setSize(innerWidth,innerHeight)});
 </script></body></html>
