@@ -3,21 +3,35 @@
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#bd8958;color:#fff;font-family:Arial,system-ui;touch-action:none}#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
 #hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 12px #24140d}.brand{position:absolute;top:20px;left:23px;font-size:9px;letter-spacing:.32em;color:#f2d4b1}.brand b{display:block;font-family:Georgia,serif;font-size:23px;letter-spacing:.18em;color:#fff;margin-top:5px}.mission{position:absolute;right:23px;top:20px;text-align:right;font-size:9px;letter-spacing:.22em;color:#f2d4b1}.mission b{display:block;font-size:13px;letter-spacing:.15em;color:#fff;margin-top:5px}.hint{position:absolute;top:15%;left:50%;transform:translateX(-50%);font-size:9px;letter-spacing:.22em;white-space:nowrap;color:#ffdfbd}.bottomline{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font-size:8px;letter-spacing:.25em;color:#f8d8b3;white-space:nowrap}.stick{position:absolute;left:24px;bottom:27px;width:112px;height:112px;border:1px solid #f7dfc477;border-radius:50%;background:#26170f35;pointer-events:auto;backdrop-filter:blur(3px)}.nub{position:absolute;left:50%;top:50%;width:43px;height:43px;margin:-22px;border-radius:50%;background:#f5d9b588;border:1px solid #fff9}.actions{position:absolute;right:22px;bottom:31px;display:flex;gap:11px;pointer-events:auto}.actions button{width:56px;height:56px;border-radius:50%;border:1px solid #f5d8bbaa;background:#25170f77;color:#fff;font-size:8px;letter-spacing:.08em;backdrop-filter:blur(4px)}.actions button.active{background:#c88748;border-color:#ffe0b5;box-shadow:0 0 18px #ffc47788}.vibration{position:absolute;top:21%;left:50%;transform:translateX(-50%);width:150px;font-size:7px;letter-spacing:.2em;color:#f4d8b8;text-align:center}.vibration-track{height:3px;background:#ffffff44;margin-top:6px;border-radius:4px;overflow:hidden}.vibration-fill{height:100%;width:0;background:#e8a15f;transition:width .12s linear}.actions button:active{background:#c88748}.foot{position:absolute;left:24px;bottom:12px;font-size:8px;letter-spacing:.15em;color:#f3d4b1}#loading{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 45%,#e7bd8c,#8b5738 85%);font:18px Georgia,serif;letter-spacing:.3em;transition:opacity .9s}#loading small{display:block;text-align:center;font:8px Arial;letter-spacing:.45em;margin-top:13px;color:#f4d9b8}#loading.off{opacity:0;pointer-events:none}#rotate{display:none;position:fixed;inset:0;background:#1c140f;z-index:8;place-items:center;text-align:center;padding:30px;font-size:13px;letter-spacing:.1em}@media(orientation:portrait){#rotate{display:grid}}
-</style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js"}}</script></head><body>
+</style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script></head><body>
 <div id="game"></div><div id="loading"><div>SANDWALKER<small>FIRST CONTACT · GREAT SAND SEA</small></div></div>
+<script>
+(function(){
+  function showBootError(message){
+    var el=document.getElementById('loading');
+    if(!el)return;
+    el.classList.remove('off');
+    el.style.opacity='1';
+    el.style.background='radial-gradient(ellipse at 50% 45%,#5b3828,#160f0b 85%)';
+    el.innerHTML='<div style="max-width:80vw;text-align:center;line-height:1.7;color:#fff;font:13px Arial;letter-spacing:.08em">SANDWALKER YÜKLENEMEDİ<small style="display:block;margin-top:14px;color:#f2c79d;font:11px Arial;letter-spacing:.04em">'+String(message).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})+'</small><small style="display:block;margin-top:14px;color:#f2c79d;font:10px Arial">Sayfayı yenileyin. Sorun sürerse geliştirici konsolundaki hata kaydedilmelidir.</small></div>';
+  }
+  window.addEventListener('error',function(e){showBootError(e.message||'JavaScript error');});
+  window.addEventListener('unhandledrejection',function(e){showBootError(e.reason&&e.reason.message?e.reason.message:String(e.reason||'Module load error'));});
+})();
+</script>
 <div id="hud"><div class="brand">AN ORIGINAL DESERT ODYSSEY<b>SANDWALKER</b></div><div class="mission">FIELD LOG 01<b>THE FIRST HUNT</b></div><div class="hint" id="hint">GREAT SAND SEA　/　FOLLOW THE SPICE TRACE</div><div class="vibration">WORM VIBRATION<div class="vibration-track"><div class="vibration-fill" id="vibrationFill"></div></div></div><div class="stick" id="stick"><div class="nub" id="nub"></div></div><div class="actions"><button id="sandwalk">SESSİZ ADIM</button><button id="scan">SCAN</button><button id="thump">THUMPER</button><button id="trap">TRAP</button></div><div class="bottomline">THE DESERT IS NEVER EMPTY</div><div class="foot">MOVE　·　DRAG TO LOOK</div></div><div id="rotate">SANDWALKER deneyimi için telefonunu yatay çevir.</div>
 <script type="module">
 import * as THREE from 'three';
-import { EffectComposer } from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/postprocessing/EffectComposer.js';
-import { RenderPass } from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/postprocessing/UnrealBloomPass.js';
-import { SSAOPass } from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/postprocessing/SSAOPass.js';
-import { ShaderPass } from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/postprocessing/ShaderPass.js';
-import { OutputPass } from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/postprocessing/OutputPass.js';
-import { RGBELoader } from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/loaders/RGBELoader.js';
+import { EffectComposer } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { SSAOPass } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/SSAOPass.js';
+import { ShaderPass } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/ShaderPass.js';
+import { OutputPass } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/OutputPass.js';
+import { RGBELoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/RGBELoader.js';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xd4a474);scene.fog=new THREE.FogExp2(0xb98559,.0092);
 const camera=new THREE.PerspectiveCamera(57,innerWidth/innerHeight,.1,650);
-const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;document.querySelector('#game').appendChild(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.querySelector('#game').appendChild(renderer.domElement);
 // Post-processing: ambient occlusion, restrained cinematic bloom and warm film grade.
 const composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));
 const ssao=new SSAOPass(scene,camera,innerWidth,innerHeight);ssao.kernelRadius=8;ssao.minDistance=.003;ssao.maxDistance=.12;composer.addPass(ssao);
