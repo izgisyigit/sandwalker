@@ -3,16 +3,32 @@
 Original cinematic desert-exploration prototype for landscape mobile browsers.
 
 ## Run
-Open the GitHub Pages URL after enabling Pages (Settings → Pages → Deploy from branch → main / root). Three.js loads from jsDelivr, so internet is required.
+Open https://izgisyigit.github.io/sandwalker/ after enabling GitHub Pages (Settings → Pages → Deploy from branch → main / root). Three.js and the optional HDRI load from the internet.
 
 ## Controls
-- Mobile: left joystick to move; drag right side to look.
+- Mobile: left joystick to move; drag the right side to look.
 - Desktop: WASD to move; drag to look.
-- SCAN: display a spice trace hint.
-- THUMPER: toggle the lure beacon.
+- SESSİZ ADIM: use the irregular low-vibration gait.
+- SCAN: locate the spice field.
+- THUMPER: activate or pause the lure.
+- TRAP: deploy the diversion trap during the hunt.
 
-## Current prototype
-Desert environment, third-person explorer, touch controls, spice markers, thumper beacon and buried-worm visual cue. Not a native iOS app and not yet device-tested. Native App Store release needs a later iOS build and signing workflow.
+## Rendering systems in the prototype
+- Procedural terrain displacement: the continuous ground mesh is vertex-displaced by a multi-frequency dune height function.
+- PBR terrain: diffuse/albedo, normal and roughness texture maps.
+- GPU instancing: spice crystals are drawn through an InstancedMesh batch.
+- Shadow mapping: directional sun shadows with PCF soft filtering.
+- Ambient occlusion: SSAO post-processing pass.
+- HDRI: optional Poly Haven sky environment for image-based ambient reflections; procedural sky remains as fallback.
+- Atmospheric depth: custom sky gradient, exponential distance fog and drifting dust particles.
+- Bloom: restrained UnrealBloomPass highlight glow.
+- Color grading: warm film-style contrast, saturation and tint pass; ACES tone mapping remains enabled.
 
-## Next
-Improve terrain and character assets; animate worm emergence; add riding, harvesting, missions, progression and iPhone performance profiling.
+## Blender asset pipeline
+Blender is the intended authoring tool for future production-quality explorer, worm, rock and prop assets. It is not a runtime graphics effect and is not embedded in this browser prototype. The current character and worm are still procedural Three.js geometry, not finished Blender-authored models.
+
+## Performance and limitations
+The rendering pipeline is a first implementation, not a verified final quality preset. SSAO, shadows and post-processing can be expensive on phones; quality and resolution may need tuning after real iPhone 13 testing. The project has not been verified on a physical device in this update. The optional HDRI and PBR textures require an internet connection. This is a browser prototype, not a native iOS app. App Store release requires a later iOS build, signing and device testing.
+
+## Next production steps
+Replace procedural character and worm geometry with optimized Blender-exported glTF/GLB assets; add proper rigged animation, advanced sand interaction, mission progression, and device-specific graphics presets.
